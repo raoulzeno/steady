@@ -17,6 +17,7 @@ from measurements import calculate_muscle_mass, get_latest_metrics
 from nutrition import get_time_range, calculate_calories_protein
 from zoneinfo import ZoneInfo
 from progress import get_recent_photos
+from flask_wtf.csrf import CSRFProtect, CSRFError
 
 load_dotenv()
 
@@ -71,6 +72,21 @@ METRICS = {
     "body_fat": {"label": "Body Fat", "column": "body_fat_pct", "unit": "%"},
     "muscle": {"label": "Muscle", "column": "muscle_mass_kg", "unit": "kg"},
 }
+
+@app.errorhandler(CSRFError)
+def handle_csrf_error(e):
+    app.logger.warning(
+        "CSRF error: %s | Path: %s | Method: %s | "
+        "Content-Type: %s | Content-Length: %s | Form keys: %s",
+        e.description,
+        request.path,
+        request.method,
+        request.content_type,
+        request.content_length,
+        list(request.form.keys())
+    )
+
+    return e.description, 400
 
 def create_supabase_client():
     return create_client(
