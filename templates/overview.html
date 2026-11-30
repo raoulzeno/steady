@@ -1,0 +1,184 @@
+
+{% extends "base.html" %}
+
+{% block title %}Overview - Steady{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+
+    <h1 class="pb-1 text-2xl font-semibold tracking-tight">
+        Hello, {{ display_name or 'there' }} 👋
+    </h1>
+
+    {% set measurement = latest | default({}, true) %}
+
+    <section aria-label="Latest measurements" class="grid grid-cols-3 gap-2.5">
+
+        <article class="dashboard-card col-span-3 p-5">
+            <h2 class="text-sm font-medium text-zinc-300">Current weight</h2>
+
+            <p class="mt-3 text-4xl font-semibold tracking-tight tabular-nums">
+                {% if measurement.weight_kg is defined
+                      and measurement.weight_kg is not none %}
+                    {{ measurement.weight_kg }}
+                    <span class="text-2xl text-zinc-300">kg</span>
+                {% else %}
+                    —
+                {% endif %}
+            </p>
+        </article>
+
+        {% for label, field, unit in [
+            ('Waist', 'waist_cm', 'cm'),
+            ('Body fat', 'body_fat_pct', '%'),
+            ('Muscle', 'muscle_mass_kg', 'kg')
+        ] %}
+            <article class="dashboard-card min-w-0 px-1 py-4 text-center">
+                <h2 class="text-sm text-zinc-300">{{ label }}</h2>
+
+                <p class="mt-2 whitespace-nowrap text-xl font-semibold
+                          tracking-tight tabular-nums">
+                    {% if measurement[field] is defined
+                          and measurement[field] is not none %}
+                        {{ measurement[field] }}
+                        <span class="text-sm font-medium text-zinc-300">{{ unit }}</span>
+                    {% else %}
+                        —
+                    {% endif %}
+                </p>
+            </article>
+        {% endfor %}
+    </section>
+
+    <section class="dashboard-card p-4">
+    <header class="flex items-baseline justify-between gap-3">
+        <h2 class="text-lg font-semibold tracking-tight">Weight trend</h2>
+        <span class="text-sm text-zinc-400">Last 30 days</span>
+    </header>
+
+    {% if trend_points %}
+        <div class="relative mt-4 h-44">
+            <canvas id="overview-weight-chart"
+                    data-points='{{ trend_points | tojson }}'
+                    data-start='{{ trend_start | tojson }}'
+                    data-end='{{ trend_end | tojson }}'
+                    role="img"
+                    aria-label="Weight in kilograms over the last 30 days">
+            </canvas>
+        </div>
+    {% else %}
+        <p class="mt-3 text-sm text-zinc-400">
+            No weight measurements in the last 30 days.
+        </p>
+    {% endif %}
+</section>
+        <p class="mt-3 text-sm text-zinc-400">Visualization pending…</p>
+    </section>
+
+    <section class="dashboard-card space-y-4 p-4">
+        <h2 class="text-lg font-semibold tracking-tight">Nutrition today</h2>
+
+        {% set goals = nutrition_goals | default({}, true) %}
+        {% for label, amount, goal, unit in [
+            ('Calories', current_calories, goals.daily_kcal_goal, 'kcal'),
+            ('Protein', current_proteins, goals.daily_protein_goal, 'g')
+        ] %}
+            <div>
+                <div class="flex items-baseline justify-between gap-2 text-sm">
+                    <span class="text-zinc-300">{{ label }}</span>
+                    <span class="tabular-nums">
+                        <strong>{{ amount }}</strong>
+                        {% if goal is defined and goal %}
+                            <span class="text-zinc-400">/ {{ goal }}</span>
+                        {% endif %}
+                        {{ unit }}
+                    </span>
+                </div>
+
+                {% if goal is defined and goal and goal > 0 %}
+                    <progress aria-label="{{ label }} towards daily goal"
+                              value="{{ amount }}" max="{{ goal }}"
+                              class="nutrition-progress mt-2 block h-2 w-full">
+                    </progress>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </section>
+
+    <a href="{{ url_for('add_measurement') }}"
+       class="flex min-h-12 items-center justify-center gap-2 rounded-2xl
+              bg-[#a5e69a] px-4 font-semibold text-zinc-950
+              transition-colors hover:bg-[#b6f2ad] active:bg-[#96d88c]">
+        <span aria-hidden="true" class="text-xl font-normal">+</span>
+        Add measurement
+    </a>
+
+</div>
+{% endblock %}
+{% block scripts %}
+{% if trend_points %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+
+    <script type="module">
+        const canvas = document.getElementById("overview-weight-chart");
+        const points = JSON.parse(canvas.dataset.points);
+
+        new Chart(canvas, {
+            type: "line",
+            data: {
+                datasets: [{
+                    label: "Weight",
+                    data: points,
+                    borderColor: "#a5e69a",
+                    backgroundColor: "rgba(165, 230, 154, 0.12)",
+                    pointBackgroundColor: "#a5e69a",
+                    pointBorderWidth: 0,
+                    pointRadius: 3,
+                    pointHitRadius: 12,
+                    borderWidth: 2.5,
+                    cubicInterpolationMode: "monotone",
+                    fill: "start",
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: "nearest", intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ({ parsed }) => `${parsed.y.toFixed(1)} kg`,
+                        },
+                    },
+                },
+                scales: {
+                    x: {
+                        type: "time",
+                        min: JSON.parse(canvas.dataset.start),
+                        max: JSON.parse(canvas.dataset.end),
+                        time: {
+                            unit: "day",
+                            displayFormats: { day: "MMM d" },
+                            tooltipFormat: "MMM d, yyyy",
+                        },
+                        grid: { display: false },
+                        ticks: {
+                            color: "#b7bdbf",
+                            maxTicksLimit: 4,
+                            maxRotation: 0,
+                        },
+                    },
+                    y: {
+                        grace: "10%",
+                        border: { display: false },
+                        grid: { color: "rgba(255, 255, 255, 0.10)" },
+                        ticks: { color: "#b7bdbf", maxTicksLimit: 4 },
+                    },
+                },
+            },
+        });
+    </script>
+{% endif %}
+{% endblock %}

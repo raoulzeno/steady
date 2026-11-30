@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Nutrition - Steady{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+    <h1 class="text-3xl font-semibold tracking-tight">Nutrition</h1>
+
+    {% if days %}
+        <div class="date-navigation dashboard-card flex items-center justify-between px-1">
+            <button id="previous-day" type="button" aria-label="Previous day"
+                    {% if days|length == 1 %}disabled{% endif %}
+                    class="grid size-11 place-items-center rounded-xl text-2xl
+                           enabled:hover:bg-white/5 disabled:opacity-30">
+                ‹
+            </button>
+
+            <span id="current-date" aria-live="polite"
+                  class="text-sm font-medium tabular-nums">
+                {{ days[-1].date }}
+            </span>
+
+            <button id="next-day" type="button" aria-label="Next day" disabled
+                    class="grid size-11 place-items-center rounded-xl text-2xl
+                           enabled:hover:bg-white/5 disabled:opacity-30">
+                ›
+            </button>
+        </div>
+    {% endif %}
+
+    {% set add_button = 'flex min-h-12 items-center justify-center rounded-2xl
+                         bg-[#a5e69a] px-4 font-semibold text-zinc-950
+                         hover:bg-[#b6f2ad] active:bg-[#96d88c]' %}
+
+    <div id="day-logs">
+        {% for day in days %}
+            {% set kcal = day.total_kcal %}
+            {% set has_goal = goal_calories is defined and goal_calories is not none and goal_calories > 0 %}
+            {% set protein = day.entries | map(attribute='protein_g')
+                                         | select('defined') | reject('none') | sum %}
+
+            <section class="day-log" data-date="{{ day.date }}"
+                     {% if not loop.last %}hidden{% endif %}>
+                <div class="space-y-4">
+                    <section class="day-overview dashboard-card p-4 sm:p-5"
+                             aria-label="Daily nutrition summary">
+
+                        <div class="flex items-center gap-5 sm:gap-8">
+                            <div class="grid size-28 shrink-0 place-items-center rounded-full
+                                        bg-[#38443a] p-2.5 sm:size-32"
+                                 {% if has_goal %}
+                                     style="--fill: clamp(0%, {{ 100 * kcal / goal_calories }}%, 100%);
+                                            background: conic-gradient(#a5e69a var(--fill),
+                                                                       #38443a var(--fill));"
+                                 {% endif %}>
+                                <div class="flex size-full flex-col items-center justify-center
+                                            rounded-full bg-[#1b2022]">
+                                    <span class="text-2xl font-semibold tracking-tight tabular-nums">
+                                        {{ "{:,.0f}".format(kcal) }}
+                                    </span>
+                                    <span class="text-xs text-zinc-300">kcal</span>
+                                </div>
+                            </div>
+
+                            <dl class="space-y-2 text-sm">
+                                <div>
+                                    <dt class="text-xs text-zinc-400">Consumed</dt>
+                                    <dd class="font-semibold tabular-nums">{{ kcal }} kcal</dd>
+                                </div>
+
+                                {% if has_goal %}
+                                    <div>
+                                        <dt class="text-xs text-zinc-400">Daily goal</dt>
+                                        <dd class="font-medium tabular-nums">{{ goal_calories }} kcal</dd>
+                                    </div>
+
+                                    {% set remaining = goal_calories - kcal %}
+                                    <div>
+                                        <dt class="text-xs text-zinc-400">
+                                            {{ 'Remaining' if remaining >= 0 else 'Over goal' }}
+                                        </dt>
+                                        <dd class="font-medium tabular-nums">{{ remaining | abs }} kcal</dd>
+                                    </div>
+                                {% endif %}
+                            </dl>
+                        </div>
+
+                        <div class="mt-4 flex items-baseline justify-between
+                                    border-t border-white/10 pt-4">
+                            <span class="text-sm text-zinc-300">Protein logged</span>
+                            <span class="font-semibold tabular-nums">{{ protein | round(1) }} g</span>
+                        </div>
+                    </section>
+
+                    <a href="{{ url_for('add_food_entry') }}" class="{{ add_button }}">
+                        + Add food / meal
+                    </a>
+
+                    <section class="food-log dashboard-card p-4 sm:p-5">
+                        <h2 class="mb-3 text-lg font-semibold tracking-tight">Food entries</h2>
+
+                        <div class="space-y-2">
+                            {% for entry in day.entries %}
+                                <article class="food-entry flex items-center justify-between
+                                                gap-3 rounded-xl bg-white/5 px-3 py-3">
+                                    <h3 class="min-w-0 break-words text-sm font-medium">
+                                        {{ entry.label }}
+                                    </h3>
+
+                                    <div class="shrink-0 text-right tabular-nums">
+                                        <p class="text-sm font-medium">{{ entry.calories_kcal }} kcal</p>
+                                        {% if entry.protein_g is defined and entry.protein_g is not none %}
+                                            <p class="text-xs text-zinc-400">{{ entry.protein_g }} g protein</p>
+                                        {% endif %}
+                                    </div>
+                                </article>
+                            {% else %}
+                                <p class="py-2 text-sm text-zinc-400">No food entries for this day.</p>
+                            {% endfor %}
+                        </div>
+                    </section>
+                </div>
+            </section>
+        {% else %}
+            <div class="space-y-4">
+                <p class="dashboard-card p-4 text-sm text-zinc-300">No food entries yet.</p>
+                <a href="{{ url_for('add_food_entry') }}" class="{{ add_button }}">
+                    + Add food / meal
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    {% if days %}
+        <script src="{{ url_for('static', filename='js/nutrition.js') }}"></script>
+    {% endif %}
+{% endblock %}

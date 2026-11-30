@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Steady{% endblock %}
+
+{% block content %}
+<div class="space-y-5">
+    <header>
+        {% if not goals %}
+            <h1 class="text-3xl font-semibold tracking-tight">
+                Welcome to ProgressTracker!
+            </h1>
+            <p class="mt-2 text-sm text-zinc-300">
+                Let's set your daily nutrition goals.
+            </p>
+        {% else %}
+            <h1 class="text-3xl font-semibold tracking-tight">Settings</h1>
+        {% endif %}
+    </header>
+
+    <form method="POST" action="{{ url_for('settings') }}"
+          class="dashboard-card tracker-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <h2 class="text-xl font-semibold tracking-tight">Daily nutrition goals</h2>
+
+        {% if error %}
+            <p role="alert"
+               class="rounded-xl border border-red-400/25 bg-red-400/10
+                      px-4 py-3 text-sm text-red-200">
+                {{ error }}
+            </p>
+        {% endif %}
+
+        <div class="space-y-2">
+            <label for="calorie-goal">Calories (kcal)</label>
+            <input id="calorie-goal"
+                   name="daily_kcal_goal"
+                   type="number"
+                   inputmode="numeric"
+                   min="1"
+                   step="1"
+                   value="{{ request.form.get('daily_kcal_goal', goals.daily_kcal_goal if goals else '') }}"
+                   required>
+        </div>
+
+        <div class="space-y-2">
+            <label for="protein-goal">
+                Protein (g)
+                <span class="ml-1 font-normal text-zinc-400">Optional</span>
+            </label>
+            <input id="protein-goal"
+                   name="daily_protein_goal"
+                   type="number"
+                   inputmode="numeric"
+                   min="1"
+                   step="1"
+                   value="{{ request.form.get('daily_protein_goal', goals.daily_protein_goal if goals and goals.daily_protein_goal is not none else '') }}">
+        </div>
+
+        <button type="submit" class="form-submit">Save goals</button>
+    </form>
+
+    <section class="dashboard-card space-y-4 p-5">
+        <h2 class="text-xl font-semibold tracking-tight">Account</h2>
+
+        <div>
+            <p class="text-sm text-zinc-400">Signed in as</p>
+            <p class="mt-1 break-words font-medium">{{ user.email }}</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <button type="submit"
+                    class="min-h-11 rounded-xl border border-white/15 px-4
+                           text-sm font-medium text-zinc-200 hover:bg-white/5
+                           focus-visible:outline-2 focus-visible:outline-[#a5e69a]">
+                Sign out
+            </button>
+        </form>
+    </section>
+</div>
+{% endblock %}

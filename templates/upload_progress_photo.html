@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Upload progress photo - Steady{% endblock %}
+
+{% block content %}
+<div class="space-y-5">
+    <h1 class="text-3xl font-semibold tracking-tight">Upload progress photo</h1>
+
+    <form method="post" enctype="multipart/form-data"
+          class="dashboard-card tracker-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        {% if error %}
+            <p role="alert"
+               class="rounded-xl border border-red-400/25 bg-red-400/10
+                      px-4 py-3 text-sm text-red-200">
+                {{ error }}
+            </p>
+        {% endif %}
+
+        <div class="space-y-2">
+            <label for="photo">Photo</label>
+            <input id="photo"
+                   name="photo"
+                   type="file"
+                   accept="image/jpeg,image/png,image/webp"
+                   aria-describedby="photo-formats"
+                   required>
+            <p id="photo-formats" class="text-xs text-zinc-400">
+                JPEG, PNG or WebP
+            </p>
+        </div>
+
+        <div class="space-y-2">
+            <label for="taken_on">Date taken</label>
+            <input id="taken_on"
+                   name="taken_on"
+                   type="date"
+                   value="{{ request.form.get('taken_on', '') }}"
+                   required>
+        </div>
+
+        <button type="submit" class="form-submit">
+            Upload photo
+        </button>
+    </form>
+</div>
+{% endblock %}

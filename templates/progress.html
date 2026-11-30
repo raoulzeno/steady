@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Progress - Steady{% endblock %}
+
+{% block content %}
+<div class="space-y-5">
+    <h1 class="text-3xl font-semibold tracking-tight">Progress</h1>
+
+    <nav aria-label="Measurement"
+         class="grid grid-cols-4 gap-1 rounded-2xl bg-[#1b2023] p-1">
+        {% for key, item in metrics.items() %}
+            <a href="{{ url_for('progress', metric=key, days=trend.days) }}"
+               {% if key == trend.metric %}aria-current="page"{% endif %}
+               class="grid min-h-11 place-items-center rounded-xl px-1 text-center
+                      text-sm font-medium leading-tight text-zinc-300
+                      hover:bg-white/5 aria-[current=page]:bg-[#a5e69a]
+                      aria-[current=page]:text-zinc-950">
+                {{ item.label }}
+            </a>
+        {% endfor %}
+    </nav>
+
+    <section class="dashboard-card p-4 sm:p-5">
+        <header class="flex items-center justify-between gap-3">
+            <h2 class="text-xl font-semibold tracking-tight">{{ trend.label }}</h2>
+
+            <form method="get" action="{{ url_for('progress') }}">
+                <input type="hidden" name="metric" value="{{ trend.metric }}">
+
+                <select name="days" aria-label="Chart time range"
+                        onchange="this.form.requestSubmit()"
+                        class="min-h-11 rounded-xl border border-white/10
+                               bg-[#252a2d] px-3 text-sm text-zinc-100">
+                    {% for n in [7, 30, 90] %}
+                        <option value="{{ n }}" {% if n == trend.days|int %}selected{% endif %}>
+                            {{ n }} days
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </header>
+
+        <div class="relative mt-4 h-52 sm:h-64">
+            {% if trend.points %}
+                <canvas id="progress-chart"
+                        data-trend='{{ trend | tojson }}'
+                        role="img"
+                        aria-label="{{ trend.label }} in {{ trend.unit }} over the last {{ trend.days }} days">
+                </canvas>
+            {% else %}
+                <p class="grid h-full place-items-center text-center text-sm text-zinc-400">
+                    No measurements for this period.
+                </p>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="dashboard-card space-y-4 p-4 sm:p-5">
+        <h2 class="text-xl font-semibold tracking-tight">Progress photos</h2>
+
+        {% if photo_list %}
+            <div class="grid grid-cols-3 gap-2">
+                {% for photo in photo_list %}
+                    <figure class="min-w-0">
+                        <img src="{{ photo.url }}"
+                             alt="Progress photo from {{ photo.taken_on }}"
+                             class="block aspect-[2/3] w-full rounded-xl object-cover">
+
+                        <figcaption class="mt-2 text-center text-xs text-zinc-300 tabular-nums">
+                            {{ photo.taken_on }}
+                        </figcaption>
+                    </figure>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-sm text-zinc-400">No progress photos yet.</p>
+        {% endif %}
+
+        <a href="{{ url_for('upload_progress_photo') }}"
+           class="flex min-h-12 items-center justify-center gap-2 rounded-2xl
+                  bg-[#a5e69a] px-4 font-semibold text-zinc-950
+                  hover:bg-[#b6f2ad] active:bg-[#96d88c]">
+            <span aria-hidden="true" class="text-xl font-normal">+</span>
+            Add progress photo
+        </a>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if trend.points %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+
+    <script type="module">
+        const canvas = document.getElementById("progress-chart");
+        const trend = JSON.parse(canvas.dataset.trend);
+        const accent = "#a5e69a";
+
+        new Chart(canvas, {
+            type: "line",
+            data: {
+                datasets: [{
+                    label: trend.label,
+                    data: trend.points,
+                    borderColor: accent,
+                    borderWidth: 2.5,
+                    pointBackgroundColor: accent,
+                    pointBorderWidth: 0,
+                    pointRadius: trend.points.length > 45 ? 2 : 3.5,
+                    pointHitRadius: 12,
+                    cubicInterpolationMode: "monotone",
+                    fill: "start",
+                    backgroundColor({ chart }) {
+                        const area = chart.chartArea;
+                        if (!area) return "transparent";
+
+                        const gradient = chart.ctx.createLinearGradient(
+                            0, area.top, 0, area.bottom
+                        );
+                        gradient.addColorStop(0, "rgba(165, 230, 154, 0.36)");
+                        gradient.addColorStop(1, "rgba(165, 230, 154, 0.02)");
+                        return gradient;
+                    },
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: "nearest", intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ({ parsed }) =>
+                                `${trend.label}: ${parsed.y.toFixed(1)} ${trend.unit}`,
+                        },
+                    },
+                },
+                scales: {
+                    x: {
+                        type: "time",
+                        min: trend.start,
+                        max: trend.end,
+                        time: {
+                            unit: "day",
+                            displayFormats: { day: "MMM d" },
+                            tooltipFormat: "MMM d, yyyy",
+                        },
+                        grid: { display: false },
+                        ticks: {
+                            color: "#b7bdbf",
+                            maxTicksLimit: 5,
+                            maxRotation: 0,
+                        },
+                    },
+                    y: {
+                        grace: "10%",
+                        border: { display: false },
+                        grid: { color: "rgba(255, 255, 255, 0.12)" },
+                        ticks: { color: "#b7bdbf", maxTicksLimit: 5 },
+                    },
+                },
+            },
+        });
+    </script>
+{% endif %}
+{% endblock %}

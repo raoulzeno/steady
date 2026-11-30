@@ -1,0 +1,97 @@
+.dashboard-card {
+    background: linear-gradient(145deg, #202527, #191d1f);
+    border: 1px solid rgb(255 255 255 / 0.05);
+    border-radius: 1.25rem;
+}
+
+.nutrition-progress {
+    appearance: none;
+    overflow: hidden;
+    border: 0;
+    border-radius: 999px;
+    background: #383e40;
+}
+
+.nutrition-progress::-webkit-progress-bar {
+    background: #383e40;
+}
+
+.nutrition-progress::-webkit-progress-value {
+    border-radius: 999px;
+    background: #a5e69a;
+}
+
+.nutrition-progress::-moz-progress-bar {
+    border-radius: 999px;
+    background: #a5e69a;
+}
+
+.tracker-form {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    color-scheme: dark;
+}
+
+.tracker-form label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #e4e4e7;
+}
+
+.tracker-form :where(
+    input:not([type]),
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="file"],
+    select,
+    textarea
+) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.7rem 0.875rem;
+    border: 1px solid #424749;
+    border-radius: 0.75rem;
+    background: #111516;
+    color: #fafafa;
+    font: inherit;
+    font-size: 1rem;
+}
+
+.tracker-form :where(input, select, textarea, button):focus-visible {
+    outline: 2px solid #a5e69a;
+    outline-offset: 2px;
+}
+
+.tracker-form input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    padding: 0.4rem 0.7rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: #303638;
+    color: #fafafa;
+    font: inherit;
+    cursor: pointer;
+}
+
+.tracker-form .form-submit {
+    width: 100%;
+    min-height: 3rem;
+    margin-top: 0.5rem;
+    padding: 0.7rem 1rem;
+    border-radius: 1rem;
+    background: #a5e69a;
+    color: #101410;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tracker-form .form-submit:hover {
+    background: #b6f2ad;
+}

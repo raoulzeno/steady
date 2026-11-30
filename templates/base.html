@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" sizes="32x32"
+      href="{{ url_for('static', filename='img/favicon.png') }}">
+
+    <title>{% block title %}Steady{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body class="min-h-dvh bg-[#0c0f10] font-sans text-zinc-50 antialiased">
+    <div class="mx-auto max-w-lg px-4 pb-28 sm:px-6">
+
+        <header class="flex items-center justify-between py-5">
+            <a href="{{ url_for('overview') }}"
+               class="flex items-center gap-2.5 font-semibold tracking-tight">
+                <img src="{{ url_for('static', filename='img/progress-tracker.png') }}" class="grid size-9 place-items-center rounded-full text-xl text-zinc-950"></img>
+                Steady
+            </a>
+
+            <a href="{{ url_for('settings') }}"
+               aria-label="Settings"
+               class="grid size-11 place-items-center rounded-full
+                      bg-white/10 text-xl hover:bg-white/15">
+                ⚙
+            </a>
+        </header>
+
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <nav aria-label="Main navigation"
+         class="fixed inset-x-0 bottom-0 z-10 border-t border-white/10
+                bg-[#141819]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <div class="mx-auto grid max-w-lg grid-cols-3 px-4">
+            {% for endpoint, label in [
+                ('overview', 'Overview'),
+                ('nutrition', 'Nutrition'),
+                ('progress', 'Progress')
+            ] %}
+                <a href="{{ url_for(endpoint) }}"
+                   {% if request.endpoint == endpoint %}aria-current="page"{% endif %}
+                   class="py-4 text-center text-sm font-medium text-zinc-400
+                          hover:text-white aria-[current=page]:text-[#a5e69a]">
+                    {{ label }}
+                </a>
+            {% endfor %}
+        </div>
+    </nav>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
