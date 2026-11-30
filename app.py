@@ -86,6 +86,13 @@ def handle_csrf_error(e):
         list(request.form.keys())
     )
 
+    app.logger.warning(
+    "Host: %s | Session cookie present: %s | Session keys: %s",
+    request.host,
+    app.config["SESSION_COOKIE_NAME"] in request.cookies,
+    list(session.keys())
+    )
+
     return e.description, 400
 
 def create_supabase_client():
