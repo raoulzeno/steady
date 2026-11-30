@@ -77,22 +77,16 @@ METRICS = {
 @app.errorhandler(CSRFError)
 def handle_csrf_error(e):
     app.logger.warning(
-        "CSRF error: %s | Path: %s | Method: %s | "
-        "Content-Type: %s | Content-Length: %s | Form keys: %s",
-        e.description,
+        "CSRF error on %s: %s",
         request.path,
-        request.method,
-        request.content_type,
-        request.content_length,
-        list(request.form.keys())
+        e.description
     )
 
-    app.logger.warning(
-    "Host: %s | Session cookie present: %s | Session keys: %s",
-    request.host,
-    app.config["SESSION_COOKIE_NAME"] in request.cookies,
-    list(session.keys())
-    )
+    if request.endpoint == "login":
+        if session.get("access_token") and session.get("refresh_token"):
+            return redirect(url_for("overview"), code=303)
+
+        return redirect(url_for("login"), code=303)
 
     return e.description, 400
 
