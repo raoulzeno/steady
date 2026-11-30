@@ -1,5 +1,7 @@
-.venv
-__pycache__/
 .env
-instance/
-*.pyc
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+node_modules/
