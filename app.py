@@ -329,12 +329,14 @@ def login():
             session["access_token"] = response.session.access_token
             session["refresh_token"] = response.session.refresh_token
 
-            return redirect(url_for("overview"))
+            return redirect(url_for("overview"), code=303)
 
         except Exception:
             error = "Sign-in failed. Check your credentials or connection."
 
-    return render_template("login.html", error=error)
+    return render_template("login.html", error=error), 200, {
+        "Cache-Control": "no-store"
+    }
 
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
