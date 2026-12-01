@@ -380,6 +380,19 @@ def signup():
 
     return render_template("signup.html", error=error)
 
+@app.post("/nutrition/<user_id>/<entry_id>/delete")
+@login_required
+def delete_food_entry(entry_id, user_id):
+    (
+        g.supabase.table("food_entries")
+        .delete()
+        .eq("user_id", user_id)
+        .eq("id", entry_id)
+        .execute()
+    )
+
+    return redirect(url_for("nutrition"), code=303)
+
 
 @app.route("/food-entry/new", methods=["GET", "POST"])
 @login_required
@@ -394,19 +407,23 @@ def add_food_entry():
             quantity = request.form.get("quantity_g", "").strip()
             calories = request.form.get("calories_kcal", "").strip()
             proteins = request.form.get("protein_g", "").strip()
+            carbs = request.form.get("carbs_g", "").strip()
+            fat = request.form.get("fat_g", "").strip()
 
             quantity = float(quantity) if quantity else None
             calories = float(calories) if calories else None
             proteins = float(proteins) if proteins else None
+            carbs = float(carbs) if carbs else None
+            fat = float(fat) if fat else None
 
             if name is None and quantity is None and calories is None and proteins is None:
                 raise ValueError("Enter at least one food entry.")
 
             if any(
                 value is not None and(
-                    not isfinite(value) or value <= 0
+                    not isfinite(value) or value < 0
                 )
-                for value in (quantity, calories, proteins)
+                for value in (quantity, calories, proteins, carbs, fat)
             ):
                 raise ValueError("Values must be positive.")
 
@@ -422,7 +439,9 @@ def add_food_entry():
             "quantity_g" : quantity,
             "calories_kcal" : calories * quantity/100,
             "protein_g" : proteins * quantity/100,
-            "label" : name
+            "label" : name,
+            "carbs_g" : carbs * quantity/100,
+            "fat_g" : fat * quantity/100
         }
 
         g.supabase.table("food_entries").insert(
@@ -494,7 +513,7 @@ def nutrition():
 
     entry_response = (
         g.supabase.table("food_entries")
-        .select("date, label, calories_kcal, protein_g")
+        .select("date, id, user_id, label, calories_kcal, protein_g")
         .eq("user_id", g.user.id)
         .gte("date", start.isoformat())
         .lte("date", today.isoformat())
