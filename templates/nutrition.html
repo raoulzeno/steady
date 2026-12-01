@@ -101,8 +101,8 @@
 
                         <div class="space-y-2">
                             {% for entry in day.entries %}
-                                <article class="food-entry flex items-center justify-between
-                                                gap-3 rounded-xl bg-white/5 px-3 py-3">
+                                <article class="food-entry grid grid-cols-[minmax(0,1fr)_auto_1.5rem]
+                                                items-center gap-3 rounded-xl bg-white/5 px-3 py-3">
                                     <h3 class="min-w-0 break-words text-sm font-medium">
                                         {{ entry.label }}
                                     </h3>
@@ -113,6 +113,17 @@
                                             <p class="text-xs text-zinc-400">{{ entry.protein_g }} g protein</p>
                                         {% endif %}
                                     </div>
+                                    <form method="post"
+                                        action="{{ url_for('delete_food_entry', entry_id=entry.id, user_id=entry.user_id) }}"
+                                        class="justify-self-center">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                        <button type="submit"
+                                                aria-label="Delete {{ entry.label }}"
+                                                class="grid size-6 cursor-pointer place-items-center rounded hover:bg-white/10">
+                                            ❌
+                                        </button>
+                                    </form>
                                 </article>
                             {% else %}
                                 <p class="py-2 text-sm text-zinc-400">No food entries for this day.</p>

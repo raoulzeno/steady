@@ -69,6 +69,25 @@
                                    value="{{ request.form.get('protein_g', '') }}"
                                    class="{{ input_classes }}">
                         </div>
+
+                        <div class="min-w-0">
+                            <label for="food_carbs" class="mb-2 block text-sm text-zinc-300">
+                                Carbs (g)
+                            </label>
+                            <input for="food_carbs" name="carbs_g" type="number"
+                                    inputmode="decimal" step="0.1"  min="0"
+                                    value="{{ request.form.get('carbs_g', '') }}"
+                                    class="{{ input_classes }}"></input>
+                        </div>
+                        <div class="min-w-0">
+                            <label for="food_fat" class="mb-2 block text-sm text-zinc-300">
+                                Fat (g)
+                            </label>
+                            <input for="food_fat" name="fat_g" type="number"
+                                    inputmode="decimal" step="0.1"  min="0"
+                                    value="{{ request.form.get('fat_g', '') }}"
+                                    class="{{ input_classes }}"></input>
+                        </div>
                     </div>
                 </fieldset>
             </div>
