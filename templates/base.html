@@ -42,11 +42,12 @@
     <nav aria-label="Main navigation"
          class="fixed inset-x-0 bottom-0 z-10 border-t border-white/10
                 bg-[#141819]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-        <div class="mx-auto grid max-w-lg grid-cols-3 px-4">
+        <div class="mx-auto grid max-w-lg grid-cols-4 px-4">
             {% for endpoint, label in [
                 ('overview', 'Overview'),
                 ('nutrition', 'Nutrition'),
-                ('progress', 'Progress')
+                ('progress', 'Progress'),
+                ('workout', 'Workout')
             ] %}
                 <a href="{{ url_for(endpoint) }}"
                    {% if request.endpoint == endpoint %}aria-current="page"{% endif %}

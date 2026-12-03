@@ -662,3 +662,9 @@ def settings():
 
 
     return render_template("settings.html", goals=response.data, user=g.user)
+
+
+@app.route("/workout", methods=["GET", "POST"])
+@login_required
+def workout():
+    return render_template("workout.html")
